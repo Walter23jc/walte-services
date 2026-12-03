@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Services tech, création & formation — dès 15 €</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#0b1220;--surf:#131d33;--surf2:#1b2848;--line:#27365c;--txt:#eef3ff;--mut:#9fb0d3;--acc:#2de2a6;--acc2:#3b82f6;--onacc:#04201a;--r:18px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f6fd;--surf:#fff;--surf2:#e8eefc;--line:#cfd9f2;--txt:#0e1a33;--mut:#4a5c82;--acc:#0f9d73;--acc2:#2563eb;--onacc:#fff}}
+:root[data-theme="light"]{--bg:#f3f6fd;--surf:#fff;--surf2:#e8eefc;--line:#cfd9f2;--txt:#0e1a33;--mut:#4a5c82;--acc:#0f9d73;--acc2:#2563eb;--onacc:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+section{padding:56px 0}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);margin-bottom:8px}
+.sub{color:var(--mut);margin:0 0 28px;max-width:60ch}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.btn{display:inline-block;border:0;border-radius:999px;padding:13px 24px;font:700 1rem "DM Sans",sans-serif;background:var(--acc);color:var(--onacc);cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--txt);border:1.5px solid var(--line)}
+.btn.sm{padding:9px 16px;font-size:.9rem}
+/* hero */
+.hero{padding:84px 0 64px;background:radial-gradient(900px 400px at 85% -10%,rgba(59,130,246,.35),transparent 60%),radial-gradient(700px 360px at 0% 110%,rgba(45,226,166,.22),transparent 60%)}
+.hero h1{font-size:clamp(2.4rem,8vw,4.6rem);font-weight:800;max-width:14ch;letter-spacing:-.02em}
+.hero p{font-size:1.2rem;color:var(--mut);margin:18px 0 28px;max-width:44ch}
+.price{display:inline-block;background:var(--surf2);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:700;color:var(--acc);font-size:.95rem;margin-bottom:18px}
+/* categories */
+.acc{display:grid;gap:12px;max-width:860px}
+.item{background:var(--surf);border:1.5px solid var(--line);border-radius:var(--r);transition:border-color .15s}
+.item.open,.item:hover{border-color:var(--acc)}
+.cat{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;padding:16px 18px;text-align:left;color:var(--txt);cursor:pointer;font:inherit}
+.cat .ic{font-size:1.9rem}
+.cat .tx{flex:1;display:block}
+.cat b{font:700 1.15rem "Bricolage Grotesque",sans-serif;display:block}
+.cat .tx span{color:var(--mut);font-size:.92rem}
+.chev{font-size:1.4rem;color:var(--acc);transition:transform .2s}
+.cat[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.panel{padding:0 16px 16px}
+[hidden]{display:none!important}
+/* services */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px}
+.card h4{margin:0;font:700 1.08rem "Bricolage Grotesque",sans-serif}
+.card p{margin:0;color:var(--mut);font-size:.94rem;flex:1}
+.card .pr{font-weight:700;color:var(--acc)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(3,8,20,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.open{display:flex}
+.box{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:26px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+.box h3{font-size:1.5rem;margin-bottom:16px}
+label{display:block;font-weight:500;margin:12px 0 4px;font-size:.95rem}
+input,select,textarea{width:100%;background:var(--bg);color:var(--txt);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit}
+textarea{min-height:100px;resize:vertical}
+.row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.err{color:#ff7b7b;font-size:.9rem;min-height:1.2em;margin-top:8px}
+.ok{text-align:center;padding:10px 0}
+.ok .big{font-size:2.6rem}
+/* admin */
+.wide{max-width:860px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:640px}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mut);font-weight:500}
+.st{border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700;background:var(--surf2)}
+.st.Accepté{color:var(--acc)}.st.Refusé{color:#ff7b7b}.st.Terminé{color:var(--acc2)}
+td .btn{margin:2px 4px 2px 0}
+/* footer */
+footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--mut);font-size:.95rem}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+footer a{color:var(--acc);font-weight:700}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font:inherit}
+/* facture */
+#fact{background:#fff;color:#111;border-radius:12px;padding:24px;margin-bottom:12px}
+#fact h3{color:#111}
+#fact table{min-width:0;color:#111}#fact td,#fact th{border-color:#ddd;color:#111}
+@media print{body *{visibility:hidden}#fact,#fact *{visibility:visible}#fact{position:absolute;left:0;top:0;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="price">Dès 15 €</span>
+    <h1>Services tech, création &amp; formation</h1>
+    <p>Décris ton besoin en 2 minutes. Je te réponds par mail avec un devis gratuit.</p>
+    <a class="btn" href="#champs">Voir les services</a>
+  </div>
+</header>
+
+<section id="champs">
+  <div class="wrap">
+    <h2>Ce que je propose</h2>
+    <p class="sub">Clique sur un domaine pour voir ses services. Chaque service démarre à 15 €, le prix final dépend de ton projet et le devis est gratuit.</p>
+    <div class="acc" id="acc"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><strong>Walter service</strong><br>Devis gratuit, réponse rapide.</div>
+    <div><a id="mail-foot" href="#" hidden>Écrire par mail</a><br><button class="lnk" id="open-admin">Espace prestataire</button></div>
+  </div>
+</footer>
+
+<!-- Devis -->
+<div class="modal" id="m-devis" role="dialog" aria-modal="true" aria-labelledby="t-devis">
+  <div class="box">
+    <div id="f-devis">
+      <h3 id="t-devis">Demande de devis gratuit</h3>
+      <label for="d-nom">Nom</label><input id="d-nom" autocomplete="name">
+      <label for="d-mail">Email</label><input id="d-mail" type="email" autocomplete="email">
+      <label for="d-serv">Service choisi</label><select id="d-serv"></select>
+      <label for="d-det">Détails du projet</label><textarea id="d-det"></textarea>
+      <div class="err" id="d-err" role="alert"></div>
+      <div class="row"><button class="btn" id="d-send">Envoyer ma demande (gratuit)</button><button class="btn ghost" data-close>Annuler</button></div>
+    </div>
+    <div class="ok" id="d-ok" hidden>
+      <div class="big">✅</div>
+      <h3>Demande envoyée</h3>
+      <p id="d-okmsg">Je te réponds rapidement par mail.</p>
+      <button class="btn" data-close>Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin -->
+<div class="modal" id="m-admin" role="dialog" aria-modal="true" aria-labelledby="t-admin">
+  <div class="box wide">
+    <h3 id="t-admin">Espace prestataire</h3>
+    <div id="a-login">
+      <label for="a-pw">Mot de passe</label><input id="a-pw" type="password" autocomplete="off">
+      <div class="err" id="a-err" role="alert"></div>
+      <div class="row"><button class="btn" id="a-go">Entrer</button><button class="btn ghost" data-close>Fermer</button></div>
+    </div>
+    <div id="a-main" hidden>
+      <p class="sub" style="margin-bottom:14px">Note ici les demandes reçues par mail, puis suis leur statut et génère les factures. Les données restent dans ce navigateur.</p>
+      <div class="row" style="margin:0 0 16px"><input id="n-nom" placeholder="Nom du client" style="flex:1;min-width:140px"><input id="n-mail" placeholder="Email" style="flex:1;min-width:160px"><select id="n-serv" style="flex:1;min-width:160px"></select><button class="btn sm" id="n-add">Ajouter</button></div>
+      <div class="tw"><table>
+        <thead><tr><th>Date</th><th>Nom</th><th>Email</th><th>Service</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody id="a-body"></tbody>
+      </table></div>
+      <div class="row"><button class="btn ghost" data-close>Fermer</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Facture -->
+<div class="modal" id="m-fact" role="dialog" aria-modal="true" aria-label="Facture">
+  <div class="box">
+    <div id="fact"></div>
+    <div class="row" style="margin-top:0"><button class="btn" id="f-print">Imprimer / enregistrer en PDF</button><button class="btn ghost" data-close>Fermer</button></div>
+  </div>
+</div>
+
+<script>
+// ====== À PERSONNALISER ======
+var CONTACT_EMAIL = "cyjamel5@gmail.com";          // ton adresse mail (affichée en bas de page)
+var EMAILJS_PUBLIC_KEY = "GEvSixFVZKzIuSEWV";     // clés du compte EmailJS, à remplir plus tard
+var EMAILJS_SERVICE_ID = "service_h6kbbbf";
+var EMAILJS_TEMPLATE_ID = "template_jxk6iua";
+var PROVIDER  = "Walter service";
+var ADMIN_PW  = "Janel23@";          // à changer
+var PRICE     = 15;
+// =============================
+var DATA = [
+ {id:"dev",ic:"💻",t:"Développement & Web",s:"Applications, sites, automatisation",items:[
+  ["🌐","Site web","Site vitrine, e-commerce, landing page"],["⚙️","Automatisation","Scripts, workflows, Excel"],["📱","Application","App web ou mobile sur mesure"],["🚀","Mise en ligne","Déploiement, hébergement"]]},
+ {id:"crea",ic:"🎬",t:"Création & Média",s:"Montage, audio, design, photo",items:[
+  ["🎞️","Montage vidéo","Montage court, sous-titres"],["🔊","Audio / Podcast","Montage audio"],["🎨","Design graphique","Logo, affiche, bannière"],["📸","Photo / Retouche","Retouche photo"],["🌍","Traduction / Sous-titrage","Transcription, traduction"]]},
+ {id:"tech",ic:"📱",t:"Tech & Réparation",s:"Téléphone, PC, consoles",items:[
+  ["📱","Réparation téléphone","Écran, batterie, diagnostic"],["🖥️","Réparation PC","Dépannage, installation"],["🎮","Consoles","Réparation petit matériel"],["🛠️","Assistance informatique","Aide à distance"]]},
+ {id:"redac",ic:"✍️",t:"Rédaction & Documents",s:"Articles, CV, descriptions",items:[
+  ["📝","Rédaction","Articles, descriptions"],["📄","Création de CV","CV moderne"],["📑","Documents","Mise en page, transcription"]]},
+ {id:"form",ic:"🎓",t:"Formation",s:"Sites web, n8n, IA",items:[
+  ["🌐","Formation sites web","Débutant → autonome"],["⚙️","Formation automatisation n8n","Créer ses workflows"],["🤖","Formation IA","Comprendre et utiliser l’IA"]]}
+];
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+if(CONTACT_EMAIL){$("mail-foot").href="mailto:"+CONTACT_EMAIL;$("mail-foot").hidden=false}
+
+// Catégories + services
+var catsH="",grpH="",opts="";
+DATA.forEach(function(c){
+  grpH+='<div class="item" id="g-'+c.id+'"><button class="cat" data-cat="'+c.id+'" aria-expanded="false" aria-controls="p-'+c.id+'"><span class="ic">'+c.ic+'</span><span class="tx"><b>'+c.t+'</b><span>'+c.s+'</span></span><span class="chev" aria-hidden="true">⌄</span></button><div class="panel" id="p-'+c.id+'" hidden><div class="grid">';
+  
+  opts+='<optgroup label="'+esc(c.t)+'">';
+  c.items.forEach(function(it){
+    grpH+='<div class="card"><h4>'+it[0]+' '+it[1]+'</h4><p>'+it[2]+'</p><div class="pr">Dès '+PRICE+' €</div><button class="btn sm" data-serv="'+esc(it[1])+'">Demander un devis gratuit</button></div>';
+    opts+='<option>'+esc(it[1])+'</option>';
+  });
+  grpH+='</div></div></div>'; opts+='</optgroup>';
+});
+$("acc").innerHTML=grpH; $("d-serv").innerHTML=opts; $("n-serv").innerHTML=opts;
+
+$("acc").addEventListener("click",function(e){
+  var b=e.target.closest(".cat"); if(!b)return;
+  var wasOpen=b.getAttribute("aria-expanded")==="true";
+  document.querySelectorAll(".cat").forEach(function(x){
+    var on=(x===b&&!wasOpen);
+    x.setAttribute("aria-expanded",on);
+    x.parentNode.classList.toggle("open",on);
+    $("p-"+x.dataset.cat).hidden=!on;
+  });
+  if(!wasOpen)b.scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+
+// Modales
+var lastFocus=null;
+function openM(id){lastFocus=document.activeElement;$(id).classList.add("open")}
+function closeAll(){document.querySelectorAll(".modal").forEach(function(m){m.classList.remove("open")});if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+document.addEventListener("click",function(e){
+  if(e.target.closest("[data-close]")||e.target.classList.contains("modal"))closeAll();
+  var s=e.target.closest("[data-serv]");
+  if(s){$("d-serv").value=s.dataset.serv;$("f-devis").hidden=false;$("d-ok").hidden=true;$("d-err").textContent="";openM("m-devis");$("d-nom").focus()}
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll()});
+
+// Stockage local (par navigateur)
+function load(){try{return JSON.parse(localStorage.getItem("devis")||"[]")}catch(e){return[]}}
+function save(a){try{localStorage.setItem("devis",JSON.stringify(a))}catch(e){}}
+
+// Envoi du devis
+$("d-send").onclick=function(){
+  var n=$("d-nom").value.trim(),m=$("d-mail").value.trim(),s=$("d-serv").value,d=$("d-det").value.trim();
+  if(!n||!m||!s||!d){$("d-err").textContent="Remplis tous les champs pour envoyer ta demande.";return}
+  if(!/^\S+@\S+\.\S+$/.test(m)){$("d-err").textContent="L’adresse email n’est pas valide.";return}
+  var a=load();a.unshift({id:Date.now(),date:new Date().toISOString(),nom:n,mail:m,serv:s,det:d,st:"En attente"});save(a);
+  var msg="Nouvelle demande de devis :\nNom : "+n+"\nEmail : "+m+"\nService : "+s+"\nDétails : "+d;
+  var showOk=function(demo){["d-nom","d-mail","d-det"].forEach(function(i){$(i).value=""});$("f-devis").hidden=true;$("d-ok").hidden=false;$("d-okmsg").textContent=demo?"Mode démo : l’envoi par mail s’activera quand le compte EmailJS sera relié. La demande est enregistrée dans l’espace prestataire de ce navigateur.":"Je te réponds rapidement par mail."};
+  if(!EMAILJS_PUBLIC_KEY||typeof emailjs==="undefined"){showOk(true);return}
+  $("d-send").disabled=true;
+  emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{name:n,email:m,title:s,time:new Date().toLocaleString("fr-FR"),message:"Service : "+s+"\nEmail : "+m+"\n\nDétails : "+d},{publicKey:EMAILJS_PUBLIC_KEY}).then(function(){$("d-send").disabled=false;showOk(false)},function(){$("d-send").disabled=false;$("d-err").textContent="L’envoi a échoué. Réessaie dans un instant"+(CONTACT_EMAIL?" ou écris à "+CONTACT_EMAIL:"")+"."});
+};
+
+// Admin
+$("open-admin").onclick=function(){$("a-login").hidden=false;$("a-main").hidden=true;$("a-pw").value="";$("a-err").textContent="";openM("m-admin");$("a-pw").focus()};
+$("a-go").onclick=function(){
+  if($("a-pw").value!==ADMIN_PW){$("a-err").textContent="Mot de passe incorrect.";return}
+  $("a-login").hidden=true;$("a-main").hidden=false;renderAdmin();
+};
+$("a-pw").addEventListener("keydown",function(e){if(e.key==="Enter")$("a-go").click()});
+function renderAdmin(){
+  var a=load(),h="";
+  if(!a.length)h='<tr><td colspan="6">Aucune demande pour l’instant. Envoie un devis depuis le site pour tester.</td></tr>';
+  a.forEach(function(r){
+    var d=new Date(r.date).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}),act="";
+    if(r.st==="En attente")act='<button class="btn sm" data-a="Accepté" data-id="'+r.id+'">Accepter</button><button class="btn sm ghost" data-a="Refusé" data-id="'+r.id+'">Refuser</button>';
+    else if(r.st==="Accepté")act='<button class="btn sm" data-f="'+r.id+'">Générer facture</button><button class="btn sm ghost" data-a="Terminé" data-id="'+r.id+'">Terminé</button>';
+    else if(r.st==="Terminé")act='<button class="btn sm ghost" data-f="'+r.id+'">Facture</button>';
+    h+='<tr><td>'+d+'</td><td>'+esc(r.nom)+'</td><td>'+esc(r.mail)+'</td><td>'+esc(r.serv)+'</td><td><span class="st '+r.st+'">'+r.st+'</span></td><td>'+act+'</td></tr>';
+  });
+  $("a-body").innerHTML=h;
+}
+$("a-body").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var a=load();
+  if(b.dataset.a){a.forEach(function(r){if(String(r.id)===b.dataset.id)r.st=b.dataset.a});save(a);renderAdmin()}
+  if(b.dataset.f){
+    var r=a.filter(function(x){return String(x.id)===b.dataset.f})[0];if(!r)return;
+    var dt=new Date().toLocaleDateString("fr-FR");
+    $("fact").innerHTML='<h3>Facture</h3><p>'+esc(PROVIDER)+'<br>Date : '+dt+'<br>N° '+String(r.id).slice(-6)+'</p><p><strong>Client :</strong> '+esc(r.nom)+' ('+esc(r.mail)+')</p><table><thead><tr><th>Service</th><th>Prix</th></tr></thead><tbody><tr><td>'+esc(r.serv)+'</td><td>'+PRICE+' €</td></tr><tr><td><strong>Total</strong></td><td><strong>'+PRICE+' €</strong></td></tr></tbody></table>';
+    openM("m-fact");
+  }
+});
+$("f-print").onclick=function(){window.print()};
+$("n-add").onclick=function(){var n=$("n-nom").value.trim(),m=$("n-mail").value.trim();if(!n)return;var a=load();a.unshift({id:Date.now(),date:new Date().toISOString(),nom:n,mail:m||"—",serv:$("n-serv").value,det:"",st:"En attente"});save(a);$("n-nom").value="";$("n-mail").value="";renderAdmin()};
+</script>
+</body>
+</html>
