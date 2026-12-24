@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://walter23jc.github.io/walte-services/sitemap.xml
