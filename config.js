@@ -1,13 +1,9 @@
 // LES SEULS RÉGLAGES À CHANGER, WALTER
 window.CONFIG = {
   // Places offertes qu'il reste. À chaque projet offert accepté, enlève 1.
-  // À 0, le site n'affiche plus « Offert ».
+  // À 0, « Offert » disparaît partout et les prix normaux s'affichent, sans rien changer d'autre.
   placesRestantes: 5,
   placesTotal: 5,
-
-  // Mets true le jour où tu es inscrit et où tu peux te faire payer.
-  // Tant que c'est false, le site affiche « Complet, laisse ta demande » quand les places sont prises.
-  payant: false,
 
   // Tes réseaux. Tant qu'un lien est vide (""), son logo est affiché avec « bientôt ».
   tiktok: "https://www.tiktok.com/@walter.service2",

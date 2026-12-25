@@ -14,6 +14,7 @@
     rendu.toneMappingExposure = 1.05;
     const scene = new T.Scene();
     scene.background = new T.Color('#03050e');
+    const leger = petit();                             // téléphone : pas d'effet de halo, il fait ramer
     const cam = new T.PerspectiveCamera(32, 1, 0.1, 120);
     const DIST = 14;
     cam.position.z = DIST;
@@ -98,7 +99,7 @@
     }
 
     // --- Points de lumière : nuage, nom, W, poussière
-    const N = petit() ? 9000 : 20000;
+    const N = petit() ? 6500 : 20000;
     let points, U1;
     async function particules() {
       const im = new Image(); im.src = 'nom.webp'; await im.decode();
@@ -146,18 +147,21 @@ vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=d*
     }
 
     // --- Taille et qualité
-    const compo = new T.EffectComposer(rendu, new T.WebGLRenderTarget(64, 64, { samples: 4, type: T.HalfFloatType }));
+    const compo = new T.EffectComposer(rendu, new T.WebGLRenderTarget(64, 64, { samples: leger ? 0 : 4, type: T.HalfFloatType }));
     compo.addPass(new T.RenderPass(scene, cam));
     const halo = new T.UnrealBloomPass(new T.Vector2(256, 256), 0.42, 0.6, 0.9); compo.addPass(halo);
-    compo.addPass(new T.OutputPass());
+    compo.addPass(new T.OutputPass()); if (leger) halo.enabled = false;
     const cadre = { w: 1, h: 1, k: 1, y: 0, pw: 1, ph: 1 };
-    let qualite = Math.min(devicePixelRatio || 1, petit() ? 1.75 : 2);
+    let qualite = Math.min(devicePixelRatio || 1, leger ? 1.5 : 2);
+    let vuW = 0, vuH = 0, vuQ = 0;
     function taille() {
       const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h || (w === vuW && h === vuH && qualite === vuQ)) return;   // rien n'a changé : on ne reconstruit pas l'image
+      vuW = w; vuH = h; vuQ = qualite; const vis = Math.min(1, innerHeight / h);
       cadre.pw = w; cadre.ph = h; cam.aspect = w / h; cam.updateProjectionMatrix();
       cadre.h = 2 * Math.tan(cam.fov * Math.PI / 360) * DIST; cadre.w = cadre.h * cam.aspect;
-      cadre.k = Math.min(cadre.w * 0.8 / 6.6, cadre.h * 0.44 / 4.1); cadre.y = cadre.h * (cadre.w < cadre.h ? 0.12 : 0.1);
-      rendu.setPixelRatio(qualite); rendu.setSize(w, h, false); compo.setPixelRatio(qualite); compo.setSize(w, h);
+      cadre.k = Math.min(cadre.w * 0.8 / 6.6, cadre.h * vis * 0.44 / 4.1); cadre.y = cadre.h * (0.5 - vis * (cadre.w < cadre.h ? 0.38 : 0.4));
+      rendu.setPixelRatio(qualite); rendu.setSize(w, h, false); if (!leger) { compo.setPixelRatio(qualite); compo.setSize(w, h); }
       dpr.value = qualite * h / 900 * (petit() ? 1.25 : 1);
     }
     taille(); addEventListener('resize', taille);
@@ -168,7 +172,7 @@ vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=d*
     let parti = false, rentre = false, eclat = 9, tp = calme ? FIN : 0;
     let t0 = 0, ch = calme ? PAUSE : 0, etape = '', ouvert = -1, actif = true, survol = -1, sx = 0, sy = 0, px = 0, py = 0, av = performance.now(), lent = 0;
     addEventListener('pointermove', e => { sx = e.clientX / innerWidth * 2 - 1; sy = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-    let defil = scrollY, spin = 0; const but = new T.Vector3(), noir = new T.Color();
+    let spin = 0; const but = new T.Vector3(), noir = new T.Color();
     const dire = n => { if (etape !== n) { etape = n; onEtape(n); } };
 
     function image(now) {
@@ -179,7 +183,7 @@ vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=d*
       if (!calme) t0 += dt;
       temps.value = t0;
       // si l'appareil peine, on allège au lieu de saccader
-      if (tp >= FIN && brut < 400) { lent = lent * 0.96 + brut * 0.04; if (lent > 30 && qualite > 1) { qualite = Math.max(1, qualite - 0.4); taille(); lent = 16; } else if (lent > 34 && halo.enabled) { halo.enabled = false; lent = 16; } }
+      if (tp >= FIN && brut < 400 && ouvert < 0) { lent = lent * 0.96 + brut * 0.04; if (lent > 30 && qualite > 1) { qualite = Math.max(1, qualite - 0.4); taille(); lent = 16; } else if (lent > 34 && halo.enabled) { halo.enabled = false; lent = 16; } }
 
       px += (sx - px) * 0.05; py += (sy - py) * 0.05;
       force.value = entre(ch, 0.6, 3) * (ouvert < 0 ? 1 : 0.55);
@@ -192,11 +196,10 @@ vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=d*
       if (eclat < 1.3) { passe.intensity = 40 * Math.sin(Math.PI * eclat / 1.3); passe.position.x = -7 + eclat * 11; }   // le W vient de se reformer
       dire(ch < 0.9 ? 'noir' : ch < 4.2 ? 'nom' : parti ? 'menu' : 'logo');
 
-      const dy = (scrollY - defil) / cadre.ph * cadre.h; defil = scrollY;
       const ens = 1 - sep;                              // le W entier bouge d'un seul bloc
       tronc.rotation.set(py * 0.1 * ens, ens * (px * 0.3 + (1 - entre(ch, 3.4, 4.6)) * -0.5 + (calme ? 0 : Math.sin(t0 * 0.55) * 0.13 * entre(tp, 4.2, 6))), 0);
       if (tour >= 1 && !calme) spin += dt * (0.32 + 0.5 * sep + (parti && ch < FIN ? 2.4 : 0));
-      const rects = slots();
+      const rects = slots(), cr = canvas.getBoundingClientRect();   // tout est mesuré par rapport au dessin, qui défile avec la page
       for (const q of morceaux) {
         const m = q.m, i = q.i; m.visible = q.anneau ? tour > 0 : plein > 0;
         if (q.anneau) m.geometry.setDrawRange(0, Math.floor(lisse(tour) * q.n / 6) * 6);
@@ -204,10 +207,9 @@ vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=d*
         // but à l'écran : son emplacement, ou le grand emplacement s'il est ouvert, ou loin s'il ne l'est pas
         let e2 = 1, seul = ouvert === i;
         if (r) {
-          but.set((r.x + r.width / 2) / cadre.pw * cadre.w - cadre.w / 2, cadre.h / 2 - (r.y + r.height / 2) / cadre.ph * cadre.h, 0);
+          but.set((r.x - cr.x + r.width / 2) / cadre.pw * cadre.w - cadre.w / 2, cadre.h / 2 - (r.y - cr.y + r.height / 2) / cadre.ph * cadre.h, 0);
           e2 = Math.min(r.height / cadre.ph * cadre.h / q.h, r.width / cadre.pw * cadre.w / q.l) * (q.anneau ? 0.92 : seul ? 0.9 : 0.8);
         } else { but.set((i - 2) * cadre.w * 0.5, cadre.h * 1.15 + (i % 2) * 2, -10); e2 = 0.8; }
-        q.pos.y += r && ouvert < 0 ? dy : 0;
         const v = q.pret ? 1 - Math.exp(-dt * (ouvert < 0 ? 6.5 : 5)) : 1;
         q.pos.lerp(but, v); q.ech += (e2 - q.ech) * v; if (ch > 4.6) q.pret = true;
         q.sur += ((survol === i ? 1 : 0) - q.sur) * Math.min(1, dt * 8);
@@ -227,8 +229,19 @@ vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=d*
       }
       halo.enabled ? compo.render() : rendu.render(scene, cam);
     }
+    // on prépare toutes les matières avant de lancer l'intro, sinon la première image de chaque élément saccade
+    {
+      const v = morceaux.map(q => q.m.visible); morceaux.forEach(q => q.m.visible = true); U1.al.value = 0;
+      halo.enabled ? compo.render() : rendu.render(scene, cam);
+      morceaux.forEach((q, i) => q.m.visible = v[i]); await new Promise(r => setTimeout(r, 60)); av = performance.now();
+    }
     requestAnimationFrame(image);
     return {
+      poser(p) {
+        if (canvas.parentNode === p) return;
+        const avant = canvas.getBoundingClientRect().y; p.prepend(canvas);
+        const d = (canvas.getBoundingClientRect().y - avant) / cadre.ph * cadre.h; morceaux.forEach(q => q.pos.y += d);
+      },
       passer() { if (ch < PAUSE) { ch = PAUSE; tp = Math.max(tp, 4.4); } },
       disperser() { parti = true; rentre = false; if (ch < PAUSE) ch = PAUSE; },
       reformer() { parti = false; ouvert = -1; tp = FIN; if (calme) ch = PAUSE; else { ch = FIN; rentre = true; } },
